@@ -28,6 +28,7 @@ final class ConfigManager
                 self::env('KITTYSHARE_ROOT')
             ),
             language: self::language(),
+            languageFromRequest: self::envBool('KITTYSHARE_LANGUAGE_FROM_REQUEST', false),
             sessionLifetime: self::envPosInt(
                 'KITTYSHARE_SESSION_LIFETIME',
                 60 * 60 * 24 * 30,

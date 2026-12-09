@@ -13,7 +13,9 @@ use KittyShare\Repository\SQLiteSessionRepository;
 use KittyShare\Repository\SQLiteSetupRepository;
 use KittyShare\Repository\SQLiteShareRepository;
 use KittyShare\Repository\SQLiteUserRepository;
+use KittyShare\Translations\ConfiguredLanguageResolver;
 use KittyShare\Translations\Language;
+use KittyShare\Translations\RequestLanguageResolver;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -134,9 +136,25 @@ final class DependencyManagerTest extends TestCase
         $this->assertInstanceOf(SQLiteSessionRepository::class, $dependencies->sessionRepository);
         $this->assertInstanceOf(SQLiteShareRepository::class, $dependencies->shareRepository);
         $this->assertInstanceOf(AuthenticationManager::class, $dependencies->authenticationManager);
+        $this->assertInstanceOf(ConfiguredLanguageResolver::class, $dependencies->languageResolver);
         $this->assertSame(
             Language::EN,
             $dependencies->languageResolver->resolve(new Request(Method::Get, '/', [])),
+        );
+    }
+
+    #[Test]
+    public function usesRequestLanguageResolverWhenEnabled(): void
+    {
+        $path = $this->createMigratedDatabase();
+        $this->configure([
+            'KITTYSHARE_DATABASE_PATH' => $path,
+            'KITTYSHARE_LANGUAGE_FROM_REQUEST' => 'true',
+        ]);
+
+        $this->assertInstanceOf(
+            RequestLanguageResolver::class,
+            DependencyManager::get()->languageResolver,
         );
     }
 

@@ -14,6 +14,7 @@ final readonly class Config
      * @param string $databasePath
      * @param string $browseRoot
      * @param Language $language
+     * @param bool $languageFromRequest
      * @param positive-int $sessionLifetime
      * @param 'Lax'|'Strict'|'None' $cookieSameSite
      * @param ?bool $cookieSecure
@@ -33,6 +34,9 @@ final readonly class Config
 
         /** Language used for the user interface. */
         public Language $language,
+
+        /** Whether the Accept-Language header may override the configured language. */
+        public bool $languageFromRequest,
 
         /** Session lifetime in seconds. */
         public int $sessionLifetime,
