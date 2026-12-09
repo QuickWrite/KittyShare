@@ -3,8 +3,7 @@
 namespace KittyShare\Controller;
 
 use KittyShare\Controller\BaseController;
-use KittyShare\Manager\{ConfigManager, TranslationManager};
-use KittyShare\Translations\Language;
+use KittyShare\Manager\ConfigManager;
 use KittyShare\Http\{Request, Response, TemplateResponse};
 use Override;
 
@@ -18,7 +17,7 @@ final class NotFoundController extends BaseController
             parameters: [
                 'path' => $request->getUri(),
                 'baseUrl' => ConfigManager::get()->baseUrl,
-                'translationManager' => new TranslationManager(Language::EN), // TODO: Do not hardcode
+                'translationManager' => $this->translationManager(),
             ],
             statusCode: 404,
         );

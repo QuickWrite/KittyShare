@@ -1,5 +1,9 @@
 <?php
+use KittyShare\Manager\TranslationManager;
+use KittyShare\Translations\TranslationKeys;
+
 /**
+ * @var TranslationManager $translationManager The translations to use.
  * @var string $relativePath
  * @var string $filepath
  * @var string $baseUrl
@@ -19,27 +23,27 @@ if ($parent !== '' && $parent !== '.') {
     );
 }
 
-renderHeader("Create share");
+renderHeader($translationManager, $translationManager->get(TranslationKeys::PAGE_SHARE_NEW_TITLE));
 ?>
 <main>
-    <h1 class="title">Create share</h1>
+    <h1 class="title"><?= e($translationManager->get(TranslationKeys::PAGE_SHARE_NEW_TITLE)) ?></h1>
 
-    <p>Selected path: <code class="path"><?= e($filepath) ?></code></p>
+    <p><?= e($translationManager->get(TranslationKeys::PAGE_SHARE_NEW_SELECTED_PATH)) ?> <code class="path"><?= e($filepath) ?></code></p>
 
-    <p class="margin-top-3">Do you want to create a share for this path?</p>
+    <p class="margin-top-3"><?= e($translationManager->get(TranslationKeys::PAGE_SHARE_NEW_CONFIRM)) ?></p>
 
     <form method="post" action="<?= l('/admin/shares') ?>" class="margin-top-3 margin-bottom-3">
         <input type="hidden" name="filepath" value="<?= e($filepath) ?>" />
-        <button type="submit" class="button">Create share</button>
+        <button type="submit" class="button"><?= e($translationManager->get(TranslationKeys::PAGE_SHARE_NEW_CREATE_BUTTON)) ?></button>
     </form>
 
     <p class="margin-top-3">
-        <a href="<?= l(e($browseUrl)) ?>">Cancel (back to file tree)</a>
+        <a href="<?= l(e($browseUrl)) ?>"><?= e($translationManager->get(TranslationKeys::PAGE_SHARE_NEW_CANCEL)) ?></a>
     </p>
 
     <p class="margin-top-3">
-        <a href="<?= l('/admin') ?>">Back to admin</a>
+        <a href="<?= l('/admin') ?>"><?= e($translationManager->get(TranslationKeys::COMMON_BACK_TO_ADMIN)) ?></a>
     </p>
 </main>
 <?php
-renderFooter();
+renderFooter($translationManager);

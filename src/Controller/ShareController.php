@@ -121,6 +121,7 @@ final class ShareController extends BaseController
                     'share' => $share,
                     'relativePath' => '',
                     'baseUrl' => ConfigManager::get()->baseUrl,
+                    'translationManager' => $this->translationManager(),
                     'entries' => [
                         [
                             'name' => $basename,
@@ -161,6 +162,7 @@ final class ShareController extends BaseController
                 'share' => $share,
                 'relativePath' => $relativePath,
                 'baseUrl' => ConfigManager::get()->baseUrl,
+                'translationManager' => $this->translationManager(),
                 'entries' => DirectoryBrowser::listDirectory(
                     $directoryPath,
                     $relativePath,
@@ -223,6 +225,6 @@ final class ShareController extends BaseController
      */
     private function notFound(): Response
     {
-        return new TemplateResponse('share/not-found', ['baseUrl' => ConfigManager::get()->baseUrl], 404);
+        return new TemplateResponse('share/not-found', ['baseUrl' => ConfigManager::get()->baseUrl, 'translationManager' => $this->translationManager()], 404);
     }
 }

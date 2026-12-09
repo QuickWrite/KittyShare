@@ -11,7 +11,7 @@ require_once __DIR__ . '/../partials/base.php';
 
 $GLOBALS['__kittyshare_base'] = $baseUrl ?? '';
 
-renderHeader($translationManager->get(TranslationKeys::PAGE_404_TITLE));
+renderHeader($translationManager, $translationManager->get(TranslationKeys::PAGE_404_TITLE));
 ?>
 <main>
     <h1 class="title"><?= $translationManager->get(TranslationKeys::PAGE_404_TITLE) ?></h1>
@@ -20,4 +20,4 @@ renderHeader($translationManager->get(TranslationKeys::PAGE_404_TITLE));
     <p class="margin-top-6"><?= e($translationManager->get(TranslationKeys::PAGE_404_PATHDESC, $path)) ?></p>
 </main>
 <?php
-renderFooter();
+renderFooter($translationManager);

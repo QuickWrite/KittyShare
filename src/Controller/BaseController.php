@@ -4,6 +4,8 @@ namespace KittyShare\Controller;
 
 use KittyShare\Model\Dependencies;
 use KittyShare\Manager\ConfigManager;
+use KittyShare\Manager\TranslationManager;
+use KittyShare\Translations\Language;
 use KittyShare\Http\{Request, Response, RedirectResponse};
 
 abstract class BaseController
@@ -24,5 +26,14 @@ abstract class BaseController
     protected function redirect(string $path): RedirectResponse
     {
         return new RedirectResponse(ConfigManager::get()->baseUrl . $path);
+    }
+
+    /**
+     * Creates the translation manager used by the templates.
+     */
+    protected function translationManager(): TranslationManager
+    {
+        // TODO: Determine the language from the configuration.
+        return new TranslationManager(Language::EN);
     }
 }

@@ -1,5 +1,9 @@
 <?php
+use KittyShare\Manager\TranslationManager;
+use KittyShare\Translations\TranslationKeys;
+
 /**
+ * @var TranslationManager $translationManager The translations to use.
  * @var \KittyShare\Model\User $user
  * @var list<\KittyShare\Model\Share> $shares
  * @var string $baseUrl
@@ -10,24 +14,24 @@
 require_once __DIR__ . '/../partials/base.php';
 
 $GLOBALS['__kittyshare_base'] = $baseUrl;
-renderHeader("Admin");
+renderHeader($translationManager, $translationManager->get(TranslationKeys::PAGE_ADMIN_TITLE));
 ?>
 <main>
     <div class="left-right">
         <div>
-            <h1 class="title">Admin</h1>
+            <h1 class="title"><?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_TITLE)) ?></h1>
 
             <p>
-                Welcome, <?= e($user->username) ?>!
+                <?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_WELCOME, $user->username)) ?>
             </p>
         </div>
 
         <p>
-            <a href="<?= l('/admin/browse') ?>" class="button">Create new share</a>
+            <a href="<?= l('/admin/browse') ?>" class="button"><?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_CREATE_NEW_SHARE)) ?></a>
         </p>
     </div>
 
-    <h2 class="subtitle">Your shares</h2>
+    <h2 class="subtitle"><?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_YOUR_SHARES)) ?></h2>
 
     <?php if ($shares !== []): ?>
         <ul class="directory-list">
@@ -38,11 +42,11 @@ renderHeader("Admin");
                     ?>
 
                     <?php if ($share->isRevoked()): ?>
-                        <span class="pill pill--revoked">revoked</span>
+                        <span class="pill pill--revoked"><?= e($translationManager->get(TranslationKeys::COMMON_STATUS_REVOKED)) ?></span>
                     <?php elseif ($share->isExpired()): ?>
-                        <span class="pill pill--expired">expired</pill>
+                        <span class="pill pill--expired"><?= e($translationManager->get(TranslationKeys::COMMON_STATUS_EXPIRED)) ?></span>
                     <?php else: ?>
-                        <span class="pill pill--active">active</span>
+                        <span class="pill pill--active"><?= e($translationManager->get(TranslationKeys::COMMON_STATUS_ACTIVE)) ?></span>
                     <?php endif; ?>
 
                     <?php if ($isActive): ?>
@@ -60,17 +64,17 @@ renderHeader("Admin");
                     </a>
                     <?php endif; ?>
 
-                    <span class="right"><a href="<?= l('/admin/shares/' . e($share->id)) ?>">Edit</a></span>
+                    <span class="right"><a href="<?= l('/admin/shares/' . e($share->id)) ?>"><?= e($translationManager->get(TranslationKeys::COMMON_EDIT)) ?></a></span>
                 </li>
             <?php endforeach; ?>
         </ul>
     <?php else: ?>
-        <p>No shares yet.</p>
+        <p><?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_NO_SHARES)) ?></p>
     <?php endif; ?>
 
     <form method="post" action="<?= l('/logout') ?>" class="margin-top-6">
-        <button type="submit" class="button bg-danger-hover">Log out</button>
+        <button type="submit" class="button bg-danger-hover"><?= e($translationManager->get(TranslationKeys::COMMON_LOGOUT)) ?></button>
     </form>
 </main>
 <?php
-renderFooter();
+renderFooter($translationManager);
