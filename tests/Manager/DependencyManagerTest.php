@@ -33,7 +33,12 @@ final class DependencyManagerTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['KITTYSHARE_DATABASE_PATH', 'KITTYSHARE_LANGUAGE', 'KITTYSHARE_SESSION_LIFETIME'] as $name) {
+        foreach ([
+            'KITTYSHARE_DATABASE_PATH',
+            'KITTYSHARE_LANGUAGE',
+            'KITTYSHARE_SESSION_LIFETIME',
+            'KITTYSHARE_LANGUAGE_FROM_REQUEST'
+        ] as $name) {
             $this->originalEnv[$name] = getenv($name);
             putenv($name);
         }
