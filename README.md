@@ -111,6 +111,7 @@ file as a reference:
 | -------------------------------- | ---------------------------------------------------------------------- | ------------------ |
 | `KITTYSHARE_DATABASE_PATH`       | Path to the SQLite database file.                                      | `/database.sqlite` |
 | `KITTYSHARE_ROOT`                | Root directory that the administrator can browse and share files from. | `/data/files`      |
+| `KITTYSHARE_LANGUAGE`            | Language used for the user interface.                                  | `en`               |
 | `KITTYSHARE_SESSION_LIFETIME`    | Session lifetime in seconds.                                           | `2592000`          |
 | `KITTYSHARE_COOKIE_SAMESITE`     | Session cookie policy: `Lax`, `Strict`, or `None`.                     | `Lax`              |
 | `KITTYSHARE_COOKIE_SECURE`       | Whether to mark the session cookie as secure.                          | Automatic          |

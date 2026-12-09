@@ -4,6 +4,7 @@ namespace KittyShare\Manager;
 
 use KittyShare\Model\Config;
 use KittyShare\Http\FileServerType;
+use KittyShare\Translations\Language;
 
 final class ConfigManager
 {
@@ -26,6 +27,7 @@ final class ConfigManager
             browseRoot: self::resolveBrowseRoot(
                 self::env('KITTYSHARE_ROOT')
             ),
+            language: self::language(),
             sessionLifetime: self::envPosInt(
                 'KITTYSHARE_SESSION_LIFETIME',
                 60 * 60 * 24 * 30,
@@ -73,6 +75,43 @@ final class ConfigManager
         $value = getenv($name);
 
         return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
+     * Reads the user interface language.
+     *
+     * @return Language The configured supported language; English when unset.
+     *
+     * @throws InvalidConfigurationException If the configured language is not
+     *                                       supported.
+     */
+    private static function language(): Language
+    {
+        $value = self::env('KITTYSHARE_LANGUAGE');
+
+        if ($value === null) {
+            return Language::DEFAULT;
+        }
+
+        $language = Language::tryFrom(strtolower(trim($value)));
+
+        if ($language === null) {
+            $supported = implode(
+                ', ',
+                array_map(
+                    static fn(Language $language): string => $language->value,
+                    Language::cases(),
+                ),
+            );
+
+            throw new InvalidConfigurationException(
+                'KITTYSHARE_LANGUAGE',
+                $value,
+                'one of ' . $supported,
+            );
+        }
+
+        return $language;
     }
 
     /**

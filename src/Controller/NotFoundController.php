@@ -17,7 +17,7 @@ final class NotFoundController extends BaseController
             parameters: [
                 'path' => $request->getUri(),
                 'baseUrl' => ConfigManager::get()->baseUrl,
-                'translationManager' => $this->translationManager(),
+                'translationManager' => $this->translationManager($request),
             ],
             statusCode: 404,
         );

@@ -3,6 +3,8 @@
 use KittyShare\Database\DatabaseVersionException;
 use KittyShare\Database\SQLiteDatabase;
 use KittyShare\Database\SQLiteMigrator;
+use KittyShare\Http\Method;
+use KittyShare\Http\Request;
 use KittyShare\Http\Session as HttpSession;
 use KittyShare\Manager\AuthenticationManager;
 use KittyShare\Manager\ConfigManager;
@@ -11,6 +13,7 @@ use KittyShare\Repository\SQLiteSessionRepository;
 use KittyShare\Repository\SQLiteSetupRepository;
 use KittyShare\Repository\SQLiteShareRepository;
 use KittyShare\Repository\SQLiteUserRepository;
+use KittyShare\Translations\Language;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -28,7 +31,7 @@ final class DependencyManagerTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['KITTYSHARE_DATABASE_PATH', 'KITTYSHARE_SESSION_LIFETIME'] as $name) {
+        foreach (['KITTYSHARE_DATABASE_PATH', 'KITTYSHARE_LANGUAGE', 'KITTYSHARE_SESSION_LIFETIME'] as $name) {
             $this->originalEnv[$name] = getenv($name);
             putenv($name);
         }
@@ -131,6 +134,10 @@ final class DependencyManagerTest extends TestCase
         $this->assertInstanceOf(SQLiteSessionRepository::class, $dependencies->sessionRepository);
         $this->assertInstanceOf(SQLiteShareRepository::class, $dependencies->shareRepository);
         $this->assertInstanceOf(AuthenticationManager::class, $dependencies->authenticationManager);
+        $this->assertSame(
+            Language::EN,
+            $dependencies->languageResolver->resolve(new Request(Method::Get, '/', [])),
+        );
     }
 
     #[Test]
