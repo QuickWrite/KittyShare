@@ -25,13 +25,13 @@ final class LoginController extends BaseController
         }
 
         return match ($request->getMethod()) {
-            Method::Get => $this->handleGet(),
+            Method::Get => $this->handleGet($request),
             Method::Post => $this->handlePost($request),
             default => $this->redirect('/login'),
         };
     }
 
-    private function handleGet(): Response
+    private function handleGet(Request $request): Response
     {
         $errors = Session::pull(self::$errorsKey, []);
         $values = Session::pull(self::$valuesKey, []);
@@ -42,6 +42,7 @@ final class LoginController extends BaseController
                 'errors' => $errors,
                 'values' => $values,
                 'baseUrl' => ConfigManager::get()->baseUrl,
+                'translationManager' => $this->translationManager($request),
             ],
         );
     }

@@ -1,5 +1,9 @@
 <?php
+use KittyShare\Manager\TranslationManager;
+use KittyShare\Translations\TranslationKeys;
+
 /**
+ * @var TranslationManager $translationManager The translations to use.
  * @var \KittyShare\Model\Share $share
  * @var string $base
  * @var string $baseUrl
@@ -29,31 +33,39 @@ if (\KittyShare\Manager\ConfigManager::get()->metaOgMode !== 'none') {
         }
     }
 
+    $fileDescription = $fileCount === 1
+        ? $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_OG_FILE_SINGLE)
+        : $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_OG_FILE_PLURAL, (string) $fileCount);
+
+    $dirDescription = $dirCount === 1
+        ? $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_OG_FOLDER_SINGLE)
+        : $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_OG_FOLDER_PLURAL, (string) $dirCount);
+
     if ($fileCount === 0 && $dirCount === 0) {
-        $ogDescription = 'Empty folder';
+        $ogDescription = $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_OG_EMPTY);
     } elseif ($dirCount === 0) {
-        $ogDescription = $fileCount === 1 ? '1 file' : $fileCount . ' files';
+        $ogDescription = $fileDescription;
     } elseif ($fileCount === 0) {
-        $ogDescription = $dirCount === 1 ? '1 folder' : $dirCount . ' folders';
+        $ogDescription = $dirDescription;
     } else {
-        $ogDescription = ($fileCount === 1 ? '1 file' : $fileCount . ' files')
-            . ', '
-            . ($dirCount === 1 ? '1 folder' : $dirCount . ' folders');
+        $ogDescription = $fileDescription
+            . $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_OG_SEPARATOR)
+            . $dirDescription;
     }
 
     $ogUrl = null;
 
-    renderHeader("Shared directory " . $base, [
-        'ogTitle' => $base . ' ~ shared via KittyShare',
+    renderHeader($translationManager, $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_TITLE, $base), [
+        'ogTitle' => $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_OG_TITLE, $base),
         'ogDescription' => $ogDescription,
         'ogUrl' => $ogUrl,
     ]);
 } else {
-    renderHeader("Shared directory " . $base);
+    renderHeader($translationManager, $translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_TITLE, $base));
 }
 ?>
 <main>
-    <h1 class="title">Share of <?= e($base) ?></h1>
+    <h1 class="title"><?= e($translationManager->get(TranslationKeys::PAGE_SHARE_DIRECTORY_HEADING, $base)) ?></h1>
 
     <?php
     $entryBaseUrl = l($shareUrl);
@@ -63,4 +75,4 @@ if (\KittyShare\Manager\ConfigManager::get()->metaOgMode !== 'none') {
     ?>
 </main>
 <?php
-renderFooter();
+renderFooter($translationManager);

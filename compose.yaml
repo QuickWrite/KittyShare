@@ -22,6 +22,13 @@ services:
       # Named volume that persists the SQLite database across restarts.
       - db_data:/var/www/data
     # environment:
+    #   Language used for the user interface (default: en).
+    #   - KITTYSHARE_LANGUAGE=en
+    #
+    #   Use the Accept-Language request header when it matches a supported
+    #   language (default: false). KITTYSHARE_LANGUAGE is used as fallback.
+    #   - KITTYSHARE_LANGUAGE_FROM_REQUEST=false
+    #
     #   Session lifetime in seconds (default: 2592000 = 30 days).
     #   - KITTYSHARE_SESSION_LIFETIME=2592000
     #

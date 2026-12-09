@@ -37,6 +37,27 @@ class Request
         return $this->parameters;
     }
 
+    /**
+     * Returns a request header value.
+     *
+     * The usual header spelling is translated to its HTTP_* server variable.
+     *
+     * @param string      $name    The header name, for example "Accept-Language".
+     * @param string|null $default Value returned when the header is absent.
+     *
+     * @return string|null The header value, or the default when it is missing.
+     */
+    public function header(string $name, ?string $default = null): ?string
+    {
+        $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
+
+        if (!isset($_SERVER[$key]) || !is_string($_SERVER[$key])) {
+            return $default;
+        }
+
+        return $_SERVER[$key];
+    }
+
     public function urlParam(string $key, ?string $default = null): ?string
     {
         return $this->parameters[$key] ?? $default;

@@ -39,6 +39,7 @@ class SetupController extends BaseController
                     'errors' => $errors,
                     'values' => $values,
                     'baseUrl' => ConfigManager::get()->baseUrl,
+                    'translationManager' => $this->translationManager($request),
                 ],
         );
     }

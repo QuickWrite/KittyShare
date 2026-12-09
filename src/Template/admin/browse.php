@@ -1,5 +1,9 @@
 <?php
+use KittyShare\Manager\TranslationManager;
+use KittyShare\Translations\TranslationKeys;
+
 /**
+ * @var TranslationManager $translationManager The translations to use.
  * @var string $root
  * @var string $directoryPath
  * @var string $relativePath
@@ -15,15 +19,15 @@
 require_once __DIR__ . '/../partials/base.php';
 
 $GLOBALS['__kittyshare_base'] = $baseUrl;
-renderHeader("Select path for new share");
+renderHeader($translationManager, $translationManager->get(TranslationKeys::PAGE_ADMIN_BROWSE_TITLE));
 ?>
 <main>
-    <h1 class="title">Select path for new share</h1>
+    <h1 class="title"><?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_BROWSE_TITLE)) ?></h1>
 
-    <p>Browsing: <?= e($directoryPath) ?></p>
+    <p><?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_BROWSE_BROWSING)) ?> <?= e($directoryPath) ?></p>
 
     <p class="margin-top-3 margin-bottom-3">
-        <a href="<?= l('/admin/shares/new?path=' . rawurlencode($relativePath === '' ? '/' : $relativePath)) ?>">Select this folder</a>
+        <a href="<?= l('/admin/shares/new?path=' . rawurlencode($relativePath === '' ? '/' : $relativePath)) ?>"><?= e($translationManager->get(TranslationKeys::PAGE_ADMIN_BROWSE_SELECT_FOLDER)) ?></a>
     </p>
 
     <?php
@@ -34,8 +38,8 @@ renderHeader("Select path for new share");
     ?>
 
     <p class="margin-top-3">
-        <a href="<?= l('/admin') ?>">Back to admin</a>
+        <a href="<?= l('/admin') ?>"><?= e($translationManager->get(TranslationKeys::COMMON_BACK_TO_ADMIN)) ?></a>
     </p>
 </main>
 <?php
-renderFooter();
+renderFooter($translationManager);

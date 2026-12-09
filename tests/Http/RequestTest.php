@@ -13,18 +13,23 @@ final class RequestTest extends TestCase
     /** @var array<string, mixed> */
     private array $backupPost = [];
 
+    /** @var array<string, mixed> */
+    private array $backupServer = [];
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->backupGet = $_GET;
         $this->backupPost = $_POST;
+        $this->backupServer = $_SERVER;
     }
 
     protected function tearDown(): void
     {
         $_GET = $this->backupGet;
         $_POST = $this->backupPost;
+        $_SERVER = $this->backupServer;
 
         parent::tearDown();
     }
@@ -47,6 +52,19 @@ final class RequestTest extends TestCase
         $this->assertSame('abc', $request->urlParam('id'));
         $this->assertNull($request->urlParam('missing'));
         $this->assertSame('fallback', $request->urlParam('missing', 'fallback'));
+    }
+
+    #[Test]
+    public function readsHeaderCaseInsensitively(): void
+    {
+        $_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'en-US,en;q=0.8';
+
+        $request = new Request(Method::Get, '/', []);
+
+        $this->assertSame('en-US,en;q=0.8', $request->header('Accept-Language'));
+        $this->assertSame('en-US,en;q=0.8', $request->header('accept-language'));
+        $this->assertNull($request->header('X-Missing'));
+        $this->assertSame('fallback', $request->header('X-Missing', 'fallback'));
     }
 
     #[Test]

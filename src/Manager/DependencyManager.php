@@ -11,6 +11,8 @@ use KittyShare\Repository\{
     SQLiteShareRepository,
     SQLiteDBVersionRepository
 };
+use KittyShare\Translations\ConfiguredLanguageResolver;
+use KittyShare\Translations\RequestLanguageResolver;
 
 class DependencyManager
 {
@@ -46,6 +48,11 @@ class DependencyManager
             sessionRepository: $sessionRepository,
             shareRepository: $shareRepository,
             authenticationManager: $authenticationManager,
+            languageResolver: $config->languageFromRequest
+                ? new RequestLanguageResolver(
+                    new ConfiguredLanguageResolver($config->language),
+                )
+                : new ConfiguredLanguageResolver($config->language),
         );
     }
 }

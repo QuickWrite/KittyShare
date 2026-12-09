@@ -3,6 +3,7 @@
 use KittyShare\Http\FileServerType;
 use KittyShare\Manager\ConfigManager;
 use KittyShare\Manager\DependencyManager;
+use KittyShare\Translations\Language;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -11,6 +12,8 @@ final class ConfigManagerTest extends TestCase
     private const ENV_VARS = [
         'KITTYSHARE_DATABASE_PATH',
         'KITTYSHARE_ROOT',
+        'KITTYSHARE_LANGUAGE',
+        'KITTYSHARE_LANGUAGE_FROM_REQUEST',
         'KITTYSHARE_SESSION_LIFETIME',
         'KITTYSHARE_COOKIE_SAMESITE',
         'KITTYSHARE_COOKIE_SECURE',
@@ -96,6 +99,8 @@ final class ConfigManagerTest extends TestCase
 
         $this->assertSame($managerDir . '/../../database.sqlite', $config->databasePath);
         $this->assertSame(realpath('/') ?: '/', $config->browseRoot);
+        $this->assertSame(Language::EN, $config->language);
+        $this->assertFalse($config->languageFromRequest);
         $this->assertSame(60 * 60 * 24 * 30, $config->sessionLifetime);
         $this->assertSame('Lax', $config->cookieSameSite);
         $this->assertNull($config->cookieSecure);
@@ -146,6 +151,48 @@ final class ConfigManagerTest extends TestCase
     public function fileBrowseRootThrows(): void
     {
         $this->configure(['KITTYSHARE_ROOT' => __FILE__]);
+
+        $this->expectException(RuntimeException::class);
+        ConfigManager::get();
+    }
+
+    #[Test]
+    public function parsesSupportedLanguageCaseInsensitively(): void
+    {
+        foreach (['en' => 'en', 'EN' => 'en', ' en ' => 'en'] as $raw => $expected) {
+            $this->configure(['KITTYSHARE_LANGUAGE' => (string) $raw]);
+
+            $this->assertSame($expected, ConfigManager::get()->language->value, "language '$raw'");
+        }
+    }
+
+    #[Test]
+    public function unknownLanguageThrows(): void
+    {
+        $this->configure(['KITTYSHARE_LANGUAGE' => 'xx']);
+
+        $this->expectException(RuntimeException::class);
+        ConfigManager::get();
+    }
+
+    #[Test]
+    public function parsesLanguageFromRequestSetting(): void
+    {
+        foreach (['true' => true, '1' => true, 'false' => false, '0' => false] as $raw => $expected) {
+            $this->configure(['KITTYSHARE_LANGUAGE_FROM_REQUEST' => (string) $raw]);
+
+            $this->assertSame(
+                $expected,
+                ConfigManager::get()->languageFromRequest,
+                "language-from-request '$raw'",
+            );
+        }
+    }
+
+    #[Test]
+    public function invalidLanguageFromRequestSettingThrows(): void
+    {
+        $this->configure(['KITTYSHARE_LANGUAGE_FROM_REQUEST' => 'sometimes']);
 
         $this->expectException(RuntimeException::class);
         ConfigManager::get();

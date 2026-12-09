@@ -24,13 +24,13 @@ final class ShareController extends BaseController
         $path = $request->urlParam('path');
 
         if ($id === null) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         $share = $this->dependencies->shareRepository->find($id);
 
         if ($share === null || !$share->isActive()) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         // Resolve the share root once. From this point on, only use the
@@ -39,25 +39,26 @@ final class ShareController extends BaseController
         $shareRoot = realpath($share->filepath);
 
         if ($shareRoot === false) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         // Shares are created inside the browse root. If the root was narrowed
         // afterwards, shares left outside of it must no longer be served.
         if (!DirectoryBrowser::isWithinRoot(DirectoryBrowser::browseRoot(), $shareRoot)) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         if (is_file($shareRoot)) {
-            return $this->handleFileRoot($share, $shareRoot, $path);
+            return $this->handleFileRoot($request, $share, $shareRoot, $path);
         }
 
         if (!is_dir($shareRoot)) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         if ($path === null || $path === '') {
             return $this->renderDirectory(
+                request: $request,
                 share: $share,
                 directoryPath: $shareRoot,
                 relativePath: '',
@@ -67,11 +68,11 @@ final class ShareController extends BaseController
         $resolvedPath = DirectoryBrowser::resolvePath($shareRoot, $path);
 
         if ($resolvedPath === null) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         if (!$this->isVisiblePath($shareRoot, $resolvedPath)) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         if (is_file($resolvedPath)) {
@@ -79,7 +80,7 @@ final class ShareController extends BaseController
         }
 
         if (!is_dir($resolvedPath)) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         // The path has been canonicalized and verified to be inside the
@@ -88,6 +89,7 @@ final class ShareController extends BaseController
         $relativePath = DirectoryBrowser::relativePath($shareRoot, $resolvedPath);
 
         return $this->renderDirectory(
+            request: $request,
             share: $share,
             directoryPath: $resolvedPath,
             relativePath: $relativePath,
@@ -100,6 +102,7 @@ final class ShareController extends BaseController
      * The file is exposed at /share/{id}/{filename}, while /share/{id}
      * renders a directory-like listing containing the single file.
      *
+     * @param Request     $request   The request being handled.
      * @param Share       $share     The share being accessed.
      * @param string      $shareRoot The canonical absolute path to the file.
      * @param string|null $path      The optional path requested by the user.
@@ -107,6 +110,7 @@ final class ShareController extends BaseController
      * @return Response The file response or directory listing.
      */
     private function handleFileRoot(
+        Request $request,
         Share $share,
         string $shareRoot,
         ?string $path,
@@ -121,6 +125,7 @@ final class ShareController extends BaseController
                     'share' => $share,
                     'relativePath' => '',
                     'baseUrl' => ConfigManager::get()->baseUrl,
+                    'translationManager' => $this->translationManager($request),
                     'entries' => [
                         [
                             'name' => $basename,
@@ -134,7 +139,7 @@ final class ShareController extends BaseController
 
         // A file-root share only has one valid path: its filename.
         if ($path !== $basename) {
-            return $this->notFound();
+            return $this->notFound($request);
         }
 
         return $this->serveFile($shareRoot);
@@ -143,6 +148,7 @@ final class ShareController extends BaseController
     /**
      * Renders a directory listing.
      *
+     * @param Request $request      The request being handled.
      * @param Share  $share          The share being accessed.
      * @param string $directoryPath The canonical absolute path to the directory.
      * @param string $relativePath  The directory path relative to the share root.
@@ -150,6 +156,7 @@ final class ShareController extends BaseController
      * @return Response The rendered directory listing.
      */
     private function renderDirectory(
+        Request $request,
         Share $share,
         string $directoryPath,
         string $relativePath,
@@ -161,6 +168,7 @@ final class ShareController extends BaseController
                 'share' => $share,
                 'relativePath' => $relativePath,
                 'baseUrl' => ConfigManager::get()->baseUrl,
+                'translationManager' => $this->translationManager($request),
                 'entries' => DirectoryBrowser::listDirectory(
                     $directoryPath,
                     $relativePath,
@@ -219,10 +227,12 @@ final class ShareController extends BaseController
     /**
      * Returns the standard share-not-found response.
      *
+     * @param Request $request The request being handled.
+     *
      * @return Response
      */
-    private function notFound(): Response
+    private function notFound(Request $request): Response
     {
-        return new TemplateResponse('share/not-found', ['baseUrl' => ConfigManager::get()->baseUrl], 404);
+        return new TemplateResponse('share/not-found', ['baseUrl' => ConfigManager::get()->baseUrl, 'translationManager' => $this->translationManager($request)], 404);
     }
 }

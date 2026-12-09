@@ -3,6 +3,7 @@
 namespace KittyShare\Model;
 
 use KittyShare\Http\FileServerType;
+use KittyShare\Translations\Language;
 
 
 final readonly class Config
@@ -12,6 +13,8 @@ final readonly class Config
      * 
      * @param string $databasePath
      * @param string $browseRoot
+     * @param Language $language
+     * @param bool $languageFromRequest
      * @param positive-int $sessionLifetime
      * @param 'Lax'|'Strict'|'None' $cookieSameSite
      * @param ?bool $cookieSecure
@@ -28,6 +31,12 @@ final readonly class Config
 
         /** Root directory the admin file picker may browse and share from. */
         public string $browseRoot,
+
+        /** Language used for the user interface. */
+        public Language $language,
+
+        /** Whether the Accept-Language header may override the configured language. */
+        public bool $languageFromRequest,
 
         /** Session lifetime in seconds. */
         public int $sessionLifetime,

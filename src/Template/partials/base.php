@@ -1,5 +1,8 @@
 <?php
 
+use KittyShare\Manager\TranslationManager;
+use KittyShare\Translations\TranslationKeys;
+
 function e(string $value): string
 {
     return htmlspecialchars(
@@ -23,6 +26,7 @@ function l(string $link): string {
 /**
  * Renders the HTML head with privacy-friendly meta tags.
  *
+ * @param TranslationManager $translationManager The translations to use.
  * @param string $title Page title.
  * @param array{
  *     description?: ?string,
@@ -33,7 +37,7 @@ function l(string $link): string {
  *     ogImage?: ?string
  * } $options Per-page overrides. Omitted values fall back to Config where applicable.
  */
-function renderHeader(string $title, array $options = []): void
+function renderHeader(TranslationManager $translationManager, string $title, array $options = []): void
 {
     $config = null;
 
@@ -96,7 +100,7 @@ function renderHeader(string $title, array $options = []): void
     }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= e($translationManager->get(TranslationKeys::LANGUAGE_CODE)) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -129,7 +133,7 @@ function renderHeader(string $title, array $options = []): void
         <?php endif; ?>
         <?php if ($ogImage !== null): ?>
     <meta property="og:image" content="<?= e(trim($ogImage)) ?>">
-    <meta property="og:image:alt" content="KittyShare logo">
+    <meta property="og:image:alt" content="<?= e($translationManager->get(TranslationKeys::KITTYSHARE_LOGO)) ?>">
         <?php endif; ?>
     <?php endif; ?>
 
@@ -144,11 +148,11 @@ function renderHeader(string $title, array $options = []): void
 <?php
 }
 
-function renderFooter(): void {
+function renderFooter(TranslationManager $translationManager): void {
 ?>
     <footer class="footer">
         <span class="footer--note">
-            Powered by <a href="https://github.com/QuickWrite/KittyShare">KittyShare</a>.
+            <?= e($translationManager->get(TranslationKeys::FOOTER_POWERED_BY)) ?> <a href="https://github.com/QuickWrite/KittyShare">KittyShare</a>.
         </span>
     </footer>
 </body>

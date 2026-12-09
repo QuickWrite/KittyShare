@@ -107,25 +107,32 @@ these variables in the service environment, configure them in your hosting
 platform, or use the [`.env.example`](https://github.com/QuickWrite/KittyShare/blob/main/.env.example)
 file as a reference:
 
-| Variable                         | Description                                                            | Default            |
-| -------------------------------- | ---------------------------------------------------------------------- | ------------------ |
-| `KITTYSHARE_DATABASE_PATH`       | Path to the SQLite database file.                                      | `/database.sqlite` |
-| `KITTYSHARE_ROOT`                | Root directory that the administrator can browse and share files from. | `/data/files`      |
-| `KITTYSHARE_SESSION_LIFETIME`    | Session lifetime in seconds.                                           | `2592000`          |
-| `KITTYSHARE_COOKIE_SAMESITE`     | Session cookie policy: `Lax`, `Strict`, or `None`.                     | `Lax`              |
-| `KITTYSHARE_COOKIE_SECURE`       | Whether to mark the session cookie as secure.                          | Automatic          |
-| `KITTYSHARE_SHOW_DOTFILES`       | Whether dotfiles should appear in file listings.                       | `false`            |
-| `KITTYSHARE_BASE_URL`            | Canonical base URL used when generating absolute links.                | Relative links     |
-| `KITTYSHARE_DOWNLOAD_CHUNK_SIZE` | Number of bytes sent per download chunk (PHP file server only).        | `8192`             |
-| `KITTYSHARE_FILE_SERVER`         | File server backend: `php` or `x-sendfile` (`apache` alias).           | `php`              |
-| `KITTYSHARE_META_DESCRIPTION`    | Generic meta description text. Omitted when unset.                     | Omitted            |
-| `KITTYSHARE_META_OG_MODE`        | Open Graph tags: `none`, `minimal`, or `per-share`.                    | `none`             |
+| Variable                           | Description                                                            | Default            |
+| ---------------------------------- | ---------------------------------------------------------------------- | ------------------ |
+| `KITTYSHARE_DATABASE_PATH`         | Path to the SQLite database file.                                      | `/database.sqlite` |
+| `KITTYSHARE_ROOT`                  | Root directory that the administrator can browse and share files from. | `/data/files`      |
+| `KITTYSHARE_LANGUAGE`              | Language used for the user interface.                                  | `en`               |
+| `KITTYSHARE_LANGUAGE_FROM_REQUEST` | Detect the language from `Accept-Language` when supported.             | `false`            |
+| `KITTYSHARE_SESSION_LIFETIME`      | Session lifetime in seconds.                                           | `2592000`          |
+| `KITTYSHARE_COOKIE_SAMESITE`       | Session cookie policy: `Lax`, `Strict`, or `None`.                     | `Lax`              |
+| `KITTYSHARE_COOKIE_SECURE`         | Whether to mark the session cookie as secure.                          | Automatic          |
+| `KITTYSHARE_SHOW_DOTFILES`         | Whether dotfiles should appear in file listings.                       | `false`            |
+| `KITTYSHARE_BASE_URL`              | Canonical base URL used when generating absolute links.                | Relative links     |
+| `KITTYSHARE_DOWNLOAD_CHUNK_SIZE`   | Number of bytes sent per download chunk (PHP file server only).        | `8192`             |
+| `KITTYSHARE_FILE_SERVER`           | File server backend: `php` or `x-sendfile` (`apache` alias).           | `php`              |
+| `KITTYSHARE_META_DESCRIPTION`      | Generic meta description text. Omitted when unset.                     | Omitted            |
+| `KITTYSHARE_META_OG_MODE`          | Open Graph tags: `none`, `minimal`, or `per-share`.                    | `none`             |
 
 Setting `KITTYSHARE_FILE_SERVER=x-sendfile` makes PHP authorize the share
 request and then delegate the transfer to Apache via `mod_xsendfile`. This frees
 PHP workers on large files and lets Apache handle range requests. It requires
 `XSendFile On` plus a matching `XSendFilePath` (see
 [`apache-vhost.conf`](apache-vhost.conf)).
+
+The user interface language is selected with `KITTYSHARE_LANGUAGE`. When
+`KITTYSHARE_LANGUAGE_FROM_REQUEST=true`, the first supported language from the 
+request's `Accept-Language` header is used instead; if none matches, the
+configured language is used as fallback.
 
 Make sure the user running PHP can read the application files and has the
 necessary permissions to create or modify the SQLite database. The configured
