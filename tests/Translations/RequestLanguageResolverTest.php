@@ -46,6 +46,8 @@ final class RequestLanguageResolverTest extends TestCase
         $this->assertSame(Language::EN, $resolver->resolve($this->request('en')));
         $this->assertSame(Language::EN, $resolver->resolve($this->request('en-US')));
         $this->assertSame(Language::EN, $resolver->resolve($this->request('EN-gb,en;q=0.8')));
+        $this->assertSame(Language::DE, $resolver->resolve($this->request('de')));
+        $this->assertSame(Language::DE, $resolver->resolve($this->request('de-DE')));
     }
 
     #[Test]
@@ -74,7 +76,7 @@ final class RequestLanguageResolverTest extends TestCase
 
         $resolver = new RequestLanguageResolver($fallback);
 
-        $this->assertSame(Language::EN, $resolver->resolve($this->request('fr-FR,de;q=0.9')));
+        $this->assertSame(Language::EN, $resolver->resolve($this->request('fr-FR,it;q=0.9')));
     }
 
     #[Test]
